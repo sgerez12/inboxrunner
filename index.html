@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>6th Grade: Inbox Runner — 6 Elements of an Email</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+    input {
+      user-select: text;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-shake {
+      animation: shake 0.28s ease-in-out;
+    }
+    @keyframes popFloat {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+      100% { transform: translate(-50%, -36px) scale(1.2); opacity: 0; }
+    }
+    .pop-float {
+      animation: popFloat 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-emerald-50 min-h-screen font-sans text-slate-800">
+
+  <div id="app" class="max-w-4xl mx-auto p-3 md:p-6"></div>
+
+  <script>
+    // ==================== GOOGLE FORM CONNECTION (2 COLUMNS) ====================
+    const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeV9UY8q7MGy4hrPrz8S4guh5sr3gMSBWGj2oFe1a24Z3nEXA/formResponse";
+    const ENTRY_GRADE = "entry.698645312";
+    const ENTRY_STARS = "entry.463989325";
+
+    const REQUIRED_GRADE = 6;
+    const ACTIVITY_SLUG = "6-inbox-runner";
+    const STATION_TITLE = "Inbox Runner: 6 Elements of an Email";
+    const CLASS_DIRECTORY = {
+      "6a6a": { classCode: "6a6a", className: "6th Grade A", formLabel: "6A", grade: 6 },
+      "6b6b": { classCode: "6b6b", className: "6th Grade B", formLabel: "6B", grade: 6 }
+    };
+    const ALLOWED_CODES = Object.keys(CLASS_DIRECTORY);
+
+    // ==================== IPAD / DESKTOP WEB AUDIO ARCADE SFX ====================
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+      } catch (e) {}
+    }
+
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("touchstart", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio, { passive: true });
+
+    function playTone(type) {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "tap") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === "jump") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.13);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === "doubleJump") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === "orb") {
+          [660, 987.77].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(freq, now + idx * 0.05);
+            g.gain.setValueAtTime(0.22, now + idx * 0.05);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.05 + 0.13);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.05);
+            o.stop(now + idx * 0.05 + 0.13);
+          });
+        } else if (type === "bonk") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.linearRampToValueAtTime(80, now + 0.3);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "star") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.28, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.22);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.22);
+          });
+        } else if (type === "gameover") {
+          [330, 293.66, 261.63, 196].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(freq, now + idx * 0.14);
+            g.gain.setValueAtTime(0.22, now + idx * 0.14);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.14 + 0.25);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.14);
+            o.stop(now + idx * 0.14 + 0.25);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ==================== SILENT GOOGLE FORM SUBMISSION (2 COLUMNS) ====================
+    let formSubmitted = false;
+
+    function submitResultToGoogleForm() {
+      if (formSubmitted || !session) return;
+
+      formSubmitted = true;
+      const classLabel = session.formLabel || (CLASS_DIRECTORY[session.classCode] && CLASS_DIRECTORY[session.classCode].formLabel) || "6A";
+      const formData = new URLSearchParams();
+      formData.append(ENTRY_GRADE, classLabel);
+      formData.append(ENTRY_STARS, String(runner.starsEarned));
+
+      fetch(GOOGLE_FORM_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString()
+      }).catch(err => console.error("Form sync error:", err));
+    }
+
+    // ==================== PER-STUDENT RUN & SESSION STATE (6A, 6B) ====================
+    function generateRunToken() {
+      return Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    let session = null;
+    try {
+      const saved = localStorage.getItem("csweek_g6_session");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Number(parsed.grade) === REQUIRED_GRADE && ALLOWED_CODES.includes(parsed.classCode)) {
+          const dirEntry = CLASS_DIRECTORY[parsed.classCode];
+          session = {
+            ...dirEntry,
+            sessionToken: parsed.sessionToken || generateRunToken()
+          };
+          localStorage.setItem("csweek_g6_session", JSON.stringify(session));
+        } else {
+          localStorage.removeItem("csweek_g6_session");
+        }
+      }
+    } catch (e) {}
+
+    function attemptStorageKey(code) {
+      return `csweek_${ACTIVITY_SLUG}_attempt_${String(code || "").toLowerCase()}`;
+    }
+
+    function loadClassAttempt(code) {
+      try {
+        return JSON.parse(localStorage.getItem(attemptStorageKey(code)) || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function persistAttempt() {
+      if (!session || !session.classCode) return;
+      try {
+        localStorage.setItem(attemptStorageKey(session.classCode), JSON.stringify({
+          sessionToken: session.sessionToken,
+          lives: runner.lives,
+          starsEarned: runner.starsEarned,
+          levelIdx: runner.levelIdx,
+          gameOver: runner.gameOver,
+          done: runner.done
+        }));
+      } catch (e) {}
+    }
+
+    function recordLevelStar(levelNum) {
+      if (levelNum > runner.starsEarned) {
+        runner.starsEarned = levelNum;
+        persistAttempt();
+      }
+    }
+
+    let runnerLoopId = null;
+    function stopRunnerLoop() {
+      if (runnerLoopId !== null) {
+        clearInterval(runnerLoopId);
+        runnerLoopId = null;
+      }
+    }
+
+    function switchClass() {
+      if (!formSubmitted && runner.starsEarned > 0) {
+        submitResultToGoogleForm();
+      }
+      persistAttempt();
+      stopRunnerLoop();
+      try {
+        localStorage.removeItem("csweek_g6_session");
+      } catch (e) {}
+      session = null;
+      formSubmitted = false;
+      renderApp();
+    }
+
+    // ==================== 3 PROGRESSIVE EMAIL NETIQUETTE LEVELS (6 ELEMENTS) ====================
+    // Covers: Subject Line, Salutation, Introduction, Body, Closing, Signature
+    const RUNNER_LEVELS = [
+      {
+        title: "Level 1 (Medium): Opening an Email — Subject Line & Salutation",
+        hint: "Jump over ALL CAPS & SPAM hazards and grab 5 Inbox Packets (✉️) to unlock the Email Header Terminal!",
+        speed: 1.5,
+        targetOrbs: 5,
+        spawnTicks: 45,
+        allowDoubleBlock: false,
+        hazards: [
+          { icon: "📢", label: "ALL CAPS" },
+          { icon: "🚫", label: "NO SUBJ" }
+        ],
+        terminalTitle: "Email Checkpoint 1: Subject Line & Salutation",
+        terminalPrompt: "Select the 2 proper email elements in order (1st: Subject Line, 2nd: Salutation) for emailing your teacher about a missing science assignment:",
+        slots: ["1. Subject Line", "2. Salutation"],
+        correctSequence: [
+          "Question About Missing Science Lab — 6th Grade",
+          "Dear Ms. Rivera,"
+        ],
+        options: [
+          "Question About Missing Science Lab — 6th Grade",
+          "HEY TEACHER LOOK AT THIS NOW!!!",
+          "Dear Ms. Rivera,",
+          "yo what's up"
+        ]
+      },
+      {
+        title: "Level 2 (Medium-Hard): Writing the Core — Introduction & Body",
+        hint: "Double-Jump over tall REPLY ALL & PHISH towers and collect 6 Inbox Packets (✉️)!",
+        speed: 1.76,
+        targetOrbs: 6,
+        spawnTicks: 39,
+        allowDoubleBlock: true,
+        hazards: [
+          { icon: "💥", label: "REPLY ALL" },
+          { icon: "🎣", label: "PHISH" }
+        ],
+        terminalTitle: "Email Checkpoint 2: Introduction & Body",
+        terminalPrompt: "Place the 2 middle elements in order (3rd: Introduction, 4th: Body) to clearly explain why you are writing:",
+        slots: ["3. Introduction", "4. Body"],
+        correctSequence: [
+          "I hope you are having a great week. I am writing to ask about Tuesday's homework.",
+          "I was absent during Period 3 and checked Google Classroom, so could you let me know which worksheet to complete?"
+        ],
+        options: [
+          "I was absent during Period 3 and checked Google Classroom, so could you let me know which worksheet to complete?",
+          "I hope you are having a great week. I am writing to ask about Tuesday's homework.",
+          "idk what we did just tell me everything",
+          "SEND ME THE ANSWERS ASAP"
+        ]
+      },
+      {
+        title: "Level 3 (Boss Run): Signing Off — Closing & Signature",
+        hint: "High-speed Inbox Highway! Dodge malware & grab 7 Inbox Packets (✉️) to complete all 6 Email Elements!",
+        speed: 2.02,
+        targetOrbs: 7,
+        spawnTicks: 34,
+        allowDoubleBlock: true,
+        hazards: [
+          { icon: "🦠", label: "MALWARE" },
+          { icon: "😡", label: "RUDE TONE" }
+        ],
+        terminalTitle: "Email Checkpoint 3: Closing & Signature",
+        terminalPrompt: "Finish the email professionally in order (5th: Closing, 6th: Signature) to earn Star #3:",
+        slots: ["5. Closing", "6. Signature"],
+        correctSequence: [
+          "Thank you for your help and time,",
+          "Mateo Gomez — 6th Grade"
+        ],
+        options: [
+          "Mateo Gomez — 6th Grade",
+          "bye forever",
+          "Thank you for your help and time,",
+          "Sent from my iPad!!!"
+        ]
+      }
+    ];
+
+    const initialAttempt = session ? loadClassAttempt(session.classCode) : null;
+    if (session && initialAttempt && initialAttempt.sessionToken) {
+      session.sessionToken = initialAttempt.sessionToken;
+      try {
+        localStorage.setItem("csweek_g6_session", JSON.stringify(session));
+      } catch (e) {}
+    }
+
+    let runner = {
+      levelIdx: initialAttempt ? initialAttempt.levelIdx : 0,
+      lives: initialAttempt ? initialAttempt.lives : 3,
+      starsEarned: initialAttempt ? initialAttempt.starsEarned : 0,
+      showingGuide: !initialAttempt,
+      decoding: false,
+      y: 0,
+      vy: 0,
+      jumpsUsed: 0,
+      orbsCollected: 0,
+      selectedChoices: [],
+      entities: [],
+      popups: [],
+      tickCount: 0,
+      groundOffset: 0,
+      invulnTicks: 0,
+      shakeArena: false,
+      statusBanner: null,
+      levelTransitioning: false,
+      done: initialAttempt ? initialAttempt.done : false,
+      gameOver: initialAttempt ? initialAttempt.gameOver : false
+    };
+
+    function startRunnerLevel(idx) {
+      stopRunnerLoop();
+      const lvl = RUNNER_LEVELS[idx];
+      runner.levelIdx = idx;
+      runner.decoding = false;
+      runner.y = 0;
+      runner.vy = 0;
+      runner.jumpsUsed = 0;
+      runner.orbsCollected = 0;
+      runner.selectedChoices = [];
+      runner.entities = [];
+      runner.popups = [];
+      runner.tickCount = lvl.spawnTicks - 10;
+      runner.invulnTicks = 0;
+      runner.levelTransitioning = false;
+      runner.statusBanner = null;
+      persistAttempt();
+      renderRunnerStage();
+
+      runnerLoopId = setInterval(tickRunner, 30);
+    }
+
+    function beginFromGuide() {
+      playTone("tap");
+      runner.showingGuide = false;
+      startRunnerLevel(runner.levelIdx);
+    }
+
+    function openGuideModal() {
+      stopRunnerLoop();
+      runner.showingGuide = true;
+      renderVisualGuide();
+    }
+
+    function addPopup(xPct, yPx, text, isGood) {
+      const id = Math.random().toString(36).slice(2, 8);
+      runner.popups.push({ id, x: xPct, y: yPx, text, isGood });
+      setTimeout(() => {
+        runner.popups = runner.popups.filter(p => p.id !== id);
+      }, 600);
+    }
+
+    function triggerJump(e) {
+      if (e) e.preventDefault();
+      if (runner.gameOver || runner.done || runner.showingGuide || runner.decoding || runner.levelTransitioning) return;
+
+      if (runner.jumpsUsed < 2) {
+        if (runner.jumpsUsed === 0) {
+          runner.vy = 16.5;
+          playTone("jump");
+        } else {
+          runner.vy = 14.5;
+          playTone("doubleJump");
+          addPopup(16, runner.y + 42, "DOUBLE JUMP! ⚡", true);
+        }
+        runner.jumpsUsed++;
+      }
+    }
+
+    function handleHazardHit(ent) {
+      if (runner.invulnTicks > 0) return;
+      runner.lives = Math.max(0, runner.lives - 1);
+      runner.invulnTicks = 32;
+      runner.shakeArena = true;
+      setTimeout(() => { runner.shakeArena = false; }, 300);
+      addPopup(18, runner.y + 38, `💥 HIT ${ent.label}!`, false);
+      persistAttempt();
+
+      if (runner.lives <= 0) {
+        stopRunnerLoop();
+        playTone("gameover");
+        runner.gameOver = true;
+        persistAttempt();
+        submitResultToGoogleForm();
+        renderRunnerStage();
+      } else {
+        playTone("bonk");
+        runner.statusBanner = {
+          ok: false,
+          text: `💥 Netiquette Violation: ${ent.label}! (-1 ❤️ | ${runner.lives} ${runner.lives === 1 ? "life" : "lives"} left — Keep jumping!)`
+        };
+      }
+    }
+
+    function tickRunner() {
+      if (runner.gameOver || runner.done || runner.decoding || runner.levelTransitioning) return;
+
+      const lvl = RUNNER_LEVELS[runner.levelIdx];
+      runner.tickCount++;
+      runner.groundOffset = (runner.groundOffset + lvl.speed * 7) % 48;
+      if (runner.invulnTicks > 0) runner.invulnTicks--;
+
+      if (runner.y > 0 || runner.vy > 0) {
+        runner.y += runner.vy;
+        runner.vy -= 1.05;
+        if (runner.y <= 0) {
+          runner.y = 0;
+          runner.vy = 0;
+          runner.jumpsUsed = 0;
+        }
+      }
+
+      if (runner.tickCount >= lvl.spawnTicks) {
+        runner.tickCount = 0;
+        const haz = lvl.hazards[Math.floor(Math.random() * lvl.hazards.length)];
+        const isTall = lvl.allowDoubleBlock && Math.random() < 0.42;
+
+        runner.entities.push({
+          id: Math.random().toString(36).slice(2, 8),
+          kind: "HAZARD",
+          x: 104,
+          y: 0,
+          tall: isTall,
+          icon: haz.icon,
+          label: haz.label
+        });
+
+        if (Math.random() < 0.8) {
+          const arcOverHazard = Math.random() < 0.6;
+          runner.entities.push({
+            id: Math.random().toString(36).slice(2, 8),
+            kind: "ORB",
+            x: arcOverHazard ? 104 : 119,
+            y: arcOverHazard ? (isTall ? 115 : 86) : 52,
+            tall: false,
+            icon: "✉️",
+            label: "PACKET"
+          });
+        }
+      }
+
+      const nextEntities = [];
+      for (const ent of runner.entities) {
+        ent.x -= lvl.speed;
+        if (ent.x < -10) continue;
+
+        const inRunnerX = ent.x >= 12 && ent.x <= 21;
+        if (inRunnerX) {
+          if (ent.kind === "ORB") {
+            const orbHeightMatch = Math.abs((runner.y + 24) - (ent.y + 16)) < 42;
+            if (orbHeightMatch) {
+              runner.orbsCollected++;
+              playTone("orb");
+              addPopup(18, runner.y + 44, `+1 ✉️ (${runner.orbsCollected}/${lvl.targetOrbs})`, true);
+              runner.statusBanner = {
+                ok: true,
+                text: `✉️ Email Packet Secured! (${runner.orbsCollected} of ${lvl.targetOrbs} collected)`
+              };
+
+              if (runner.orbsCollected >= lvl.targetOrbs) {
+                stopRunnerLoop();
+                runner.decoding = true;
+                runner.selectedChoices = [];
+                runner.statusBanner = {
+                  ok: true,
+                  text: `📨 All ${lvl.targetOrbs} Packets Collected! Assemble the 2 Email Elements in order!`
+                };
+                renderRunnerStage();
+                return;
+              }
+              continue;
+            }
+          } else if (ent.kind === "HAZARD") {
+            const hazardTop = ent.tall ? 66 : 36;
+            if (runner.y < hazardTop) {
+              handleHazardHit(ent);
+              if (runner.gameOver) return;
+              continue;
+            }
+          }
+        }
+
+        nextEntities.push(ent);
+      }
+
+      runner.entities = nextEntities;
+      renderRunnerStage();
+    }
+
+    // ==================== EMAIL ELEMENT TERMINAL HANDLERS ====================
+    function pickEmailOption(optIdx) {
+      if (!runner.decoding || runner.levelTransitioning) return;
+      const lvl = RUNNER_LEVELS[runner.levelIdx];
+      const chosenText = lvl.options[optIdx];
+      if (!chosenText || runner.selectedChoices.includes(chosenText)) return;
+
+      playTone("tap");
+      runner.selectedChoices.push(chosenText);
+      runner.statusBanner = null;
+
+      if (runner.selectedChoices.length === lvl.correctSequence.length) {
+        const isExactMatch = runner.selectedChoices.every((val, i) => val === lvl.correctSequence[i]);
+
+        if (isExactMatch) {
+          runner.levelTransitioning = true;
+          recordLevelStar(runner.levelIdx + 1);
+          if (runner.levelIdx < RUNNER_LEVELS.length - 1) {
+            playTone("star");
+            runner.statusBanner = {
+              ok: true,
+              text: `⭐ Email Section Verified! Star Earned! Speeding up to next inbox track...`
+            };
+            renderRunnerStage();
+            setTimeout(() => startRunnerLevel(runner.levelIdx + 1), 1750);
+          } else {
+            playTone("star");
+            runner.decoding = false;
+            runner.done = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderRunnerStage();
+          }
+        } else {
+          runner.lives = Math.max(0, runner.lives - 1);
+          persistAttempt();
+          if (runner.lives <= 0) {
+            playTone("gameover");
+            runner.decoding = false;
+            runner.gameOver = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderRunnerStage();
+          } else {
+            playTone("bonk");
+            runner.selectedChoices = [];
+            runner.statusBanner = {
+              ok: false,
+              text: `❌ Incorrect email element or order! Check the 6 Email Elements carefully! (-1 ❤️ | ${runner.lives} left)`
+            };
+            renderRunnerStage();
+          }
+        }
+      } else {
+        renderRunnerStage();
+      }
+    }
+
+    function undoEmailChoice() {
+      if (!runner.decoding || runner.levelTransitioning || runner.selectedChoices.length === 0) return;
+      playTone("tap");
+      runner.selectedChoices.pop();
+      runner.statusBanner = null;
+      renderRunnerStage();
+    }
+
+    function renderTopBar(showRulesBtn = false) {
+      const starIcons = [1, 2, 3].map(n =>
+        `<span class="text-xl md:text-2xl ${n <= runner.starsEarned ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} transition">⭐</span>`
+      ).join("");
+
+      const heartIcons = [1, 2, 3].map(n =>
+        `<span class="text-xl md:text-2xl transition">${n <= runner.lives ? '❤️' : '🖤'}</span>`
+      ).join("");
+
+      const rulesButton = showRulesBtn
+        ? `<button type="button" tabindex="-1" onclick="openGuideModal()" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg border border-emerald-300">❓ Rules</button>`
+        : "";
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm px-3 md:px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 border-2 border-emerald-200">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+              ${session.className}
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-0.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl" title="Lives Remaining">
+              ${heartIcons}
+            </div>
+            <div class="flex items-center gap-0.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl" title="Stars Earned">
+              ${starIcons}
+            </div>
+            ${rulesButton}
+            <button type="button" tabindex="-1" onclick="switchClass()" class="text-xs font-bold text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg border border-slate-200">
+              Exit
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVisualGuide() {
+      document.getElementById("app").innerHTML = `
+        ${renderTopBar(false)}
+        <div class="bg-white rounded-3xl shadow-xl p-5 md:p-7 border-4 border-emerald-500">
+          <div class="text-center mb-4">
+            <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
+              Arcade Briefing • 6th Grade Email Netiquette
+            </span>
+            <h1 class="text-2xl md:text-3xl font-black text-slate-800">📧 ${STATION_TITLE}</h1>
+            <p class="text-slate-600 text-sm md:text-base font-medium mt-1">
+              Sprint across <strong>3 Inbox Tracks</strong>, collect Email Packets (✉️), and assemble the <strong>6 Elements of a Professional Email</strong>!
+            </p>
+          </div>
+
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 mb-4 text-center">
+            <div class="text-xs font-black uppercase tracking-wider text-emerald-800 mb-1.5">
+              📌 The 6 Elements of an Email (In Exact Order)
+            </div>
+            <div class="flex flex-wrap justify-center gap-1.5 text-xs font-extrabold">
+              <span class="bg-white border border-emerald-400 text-emerald-900 px-2.5 py-1 rounded-lg">1. Subject Line</span>
+              <span class="bg-white border border-emerald-400 text-emerald-900 px-2.5 py-1 rounded-lg">2. Salutation</span>
+              <span class="bg-white border border-emerald-400 text-emerald-900 px-2.5 py-1 rounded-lg">3. Introduction</span>
+              <span class="bg-white border border-emerald-400 text-emerald-900 px-2.5 py-1 rounded-lg">4. Body</span>
+              <span class="bg-white border border-emerald-400 text-emerald-900 px-2.5 py-1 rounded-lg">5. Closing</span>
+              <span class="bg-white border border-emerald-400 text-emerald-900 px-2.5 py-1 rounded-lg">6. Signature</span>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-3 mb-4 text-center">
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">⬆️ ⚡ ⬆️</div>
+              <div class="text-sm font-black text-emerald-950">1. Jump &amp; Double-Jump</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Tap anywhere (or press <strong>Space / ↑</strong>) to leap—tap a <strong>2nd time in midair</strong> to Double-Jump!</p>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">✉️ 📨 ⭐</div>
+              <div class="text-sm font-black text-amber-950">2. Build the Email</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Collect the target <strong>Inbox Packets (✉️)</strong>, then place the proper email lines into their exact slots!</p>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">📢 💥 ❤️</div>
+              <div class="text-sm font-black text-rose-950">3. Dodge Bad Netiquette</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Hitting <strong>ALL CAPS</strong>, <strong>REPLY ALL</strong>, or <strong>MALWARE</strong> costs <strong>1 Heart ❤️</strong>.</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="beginFromGuide()"
+            class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600">
+            START INBOX RUN! 📧💨
+          </button>
+        </div>
+      `;
+    }
+
+    function renderLoginScreen() {
+      document.getElementById("app").innerHTML = `
+        <div class="min-h-[85vh] flex items-center justify-center">
+          <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-7 border-4 border-amber-400">
+            <div class="text-center mb-6">
+              <div class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                6th Grade A & B • Station 1
+              </div>
+              <div class="text-6xl mb-2">📧</div>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
+              <p class="text-slate-600 text-sm font-medium mt-1">Dodge netiquette traps, collect packets, and master the <strong>6 Elements of an Email</strong> with <strong>3 ❤️ Lives</strong>!</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+              <div>
+                <label class="block text-center text-sm font-bold text-slate-700 mb-2">
+                  Enter Your Class Code (6a6a or 6b6b)
+                </label>
+                <input id="classCodeInput" type="text" placeholder="6a6a" required
+                  class="w-full text-center text-3xl font-extrabold tracking-widest uppercase px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none" />
+              </div>
+
+              <div id="loginError" class="hidden bg-rose-100 text-rose-700 font-bold text-sm p-3 rounded-xl text-center"></div>
+
+              <button id="loginBtn" type="submit"
+                class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-900 font-extrabold text-xl py-4 rounded-2xl shadow-md">
+                Next: How to Play! ➡️
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("loginForm").onsubmit = (e) => {
+        e.preventDefault();
+        playTone("tap");
+        const code = document.getElementById("classCodeInput").value.trim().toLowerCase();
+        const errBox = document.getElementById("loginError");
+
+        if (!code) return;
+        const matchedClass = CLASS_DIRECTORY[code];
+        if (!matchedClass) {
+          playTone("bonk");
+          errBox.textContent = "Access denied! Only 6th Grade A (6a6a) and 6th Grade B (6b6b) can play.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const localSaved = loadClassAttempt(code);
+        if (localSaved && (localSaved.done || localSaved.gameOver)) {
+          playTone("bonk");
+          errBox.textContent = "You already finished Station 1! Your score has already been recorded.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        formSubmitted = false;
+        const runToken = (localSaved && localSaved.sessionToken)
+          ? localSaved.sessionToken
+          : generateRunToken();
+
+        session = {
+          ...matchedClass,
+          sessionToken: runToken
+        };
+        try {
+          localStorage.setItem("csweek_g6_session", JSON.stringify(session));
+        } catch (err) {}
+
+        if (localSaved) {
+          runner.levelIdx = localSaved.levelIdx;
+          runner.lives = localSaved.lives;
+          runner.starsEarned = localSaved.starsEarned;
+          runner.done = localSaved.done;
+          runner.gameOver = localSaved.gameOver;
+          runner.showingGuide = false;
+          renderApp();
+        } else {
+          runner.levelIdx = 0;
+          runner.lives = 3;
+          runner.starsEarned = 0;
+          runner.done = false;
+          runner.gameOver = false;
+          runner.showingGuide = true;
+          persistAttempt();
+          renderVisualGuide();
+        }
+      };
+    }
+
+    function renderRunnerStage() {
+      const app = document.getElementById("app");
+
+      if (runner.gameOver) {
+        app.innerHTML = renderTopBar(false) + `
+          <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-rose-400 mt-4">
+            <div class="text-6xl mb-3">📱</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 1 Attempt Finished!</h2>
+            <p class="text-slate-600 font-medium mt-2">
+              You earned <strong>${runner.starsEarned} ${runner.starsEarned === 1 ? "star" : "stars"}</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>.
+            </p>
+            <div class="text-4xl my-5 tracking-widest">${"⭐".repeat(runner.starsEarned) || "📧"}</div>
+            <div class="bg-amber-100 text-amber-950 font-extrabold p-5 rounded-2xl border-2 border-amber-400 text-base md:text-lg">
+              Your earned stars have been sent! Great job completing CS Week!
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (runner.done) {
+        app.innerHTML = renderTopBar(false) + `
+          <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-amber-400 mt-4">
+            <div class="text-6xl mb-3 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 1 Complete!</h2>
+            <p class="text-slate-600 font-medium mt-2">
+              You mastered all 6 Elements of an Email and earned <strong>3 stars</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>!
+            </p>
+            <div class="text-4xl my-5 tracking-widest">⭐⭐⭐</div>
+            <div class="bg-emerald-100 text-emerald-950 font-extrabold p-5 rounded-2xl border-2 border-emerald-400 text-base md:text-lg">
+              All 3 stars have been sent! Great job completing CS Week!
+            </div>
+          </div>`;
+        return;
+      }
+
+      const lvl = RUNNER_LEVELS[runner.levelIdx];
+
+      if (runner.decoding) {
+        const slotsHTML = lvl.slots.map((slotLabel, i) => {
+          const chosen = runner.selectedChoices[i];
+          return `
+            <div class="text-left p-3 rounded-2xl border-2 ${
+              chosen ? "bg-amber-100 border-amber-500 text-slate-900" : "bg-slate-50 border-dashed border-slate-300 text-slate-400"
+            }">
+              <div class="text-[11px] font-black uppercase tracking-wider text-emerald-800 mb-1">${slotLabel}</div>
+              <div class="text-sm md:text-base font-bold">
+                ${chosen ? `✅ "${chosen}"` : "Tap an email line below to fill this element..."}
+              </div>
+            </div>`;
+        }).join("");
+
+        const optionsHTML = lvl.options.map((optText, idx) => {
+          const isUsed = runner.selectedChoices.includes(optText);
+          return `
+            <button type="button" tabindex="-1" onclick="pickEmailOption(${idx})" ${isUsed || runner.levelTransitioning ? "disabled" : ""}
+              class="w-full text-left p-3.5 rounded-2xl border-b-4 font-bold text-sm md:text-base transition active:scale-98 ${
+                isUsed
+                  ? "bg-slate-200 border-slate-300 text-slate-400 opacity-45"
+                  : "bg-emerald-600 hover:bg-emerald-700 border-emerald-800 text-white shadow-md"
+              }">
+              “${optText}”
+            </button>`;
+        }).join("");
+
+        const decodeBannerHTML = runner.statusBanner
+          ? `<div class="mt-4 p-3 rounded-2xl text-center font-extrabold text-sm ${runner.statusBanner.ok ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-rose-100 text-rose-800 border border-rose-300"}">${runner.statusBanner.text}</div>`
+          : "";
+
+        app.innerHTML = `
+          ${renderTopBar(true)}
+          <div class="bg-white rounded-3xl shadow-md p-5 md:p-7 border-4 border-amber-400">
+            <div class="text-center mb-4">
+              <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase px-3 py-1 rounded-full mb-2">
+                📨 ${lvl.terminalTitle}
+              </span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800 mb-1">Build the Proper Email Section</h2>
+              <p class="text-xs md:text-sm font-bold text-slate-600">${lvl.terminalPrompt}</p>
+            </div>
+
+            <div class="space-y-2.5 mb-5">
+              ${slotsHTML}
+            </div>
+
+            <div class="space-y-2.5 mb-4">
+              ${optionsHTML}
+            </div>
+
+            <div class="text-center">
+              <button type="button" tabindex="-1" onclick="undoEmailChoice()" ${runner.levelTransitioning || runner.selectedChoices.length === 0 ? "disabled" : ""}
+                class="text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 rounded-xl border border-rose-200 disabled:opacity-40">
+                ⬅️ Undo Last Selection
+              </button>
+            </div>
+
+            ${decodeBannerHTML}
+          </div>
+        `;
+        return;
+      }
+
+      const pct = Math.min(100, Math.round((runner.orbsCollected / lvl.targetOrbs) * 100));
+      const groundBottomPx = 56;
+
+      const entitiesHTML = runner.entities.map(ent => {
+        if (ent.kind === "ORB") {
+          return `
+            <div style="left: ${ent.x}%; bottom: ${groundBottomPx + ent.y}px; transform: translateX(-50%);"
+              class="absolute w-10 h-10 rounded-full bg-amber-400/25 border-2 border-amber-300 flex items-center justify-center text-2xl shadow-lg shadow-amber-400/40 animate-pulse">
+              ${ent.icon}
+            </div>
+          `;
+        }
+        const heightClass = ent.tall ? "h-[74px]" : "h-[42px]";
+        return `
+          <div style="left: ${ent.x}%; bottom: ${groundBottomPx}px; transform: translateX(-50%);"
+            class="absolute w-12 ${heightClass} rounded-t-xl bg-rose-600 border-2 border-rose-300 flex flex-col items-center justify-center shadow-lg shadow-rose-600/50 px-0.5">
+            <span class="text-lg leading-none">${ent.icon}</span>
+            <span class="text-[7px] font-black text-white tracking-tighter mt-0.5 leading-none text-center">${ent.label}</span>
+          </div>
+        `;
+      }).join("");
+
+      const popupsHTML = runner.popups.map(p => `
+        <div style="left: ${p.x}%; bottom: ${groundBottomPx + p.y}px;"
+          class="pop-float absolute z-20 px-2.5 py-0.5 rounded-full font-black text-xs whitespace-nowrap shadow ${
+            p.isGood ? "bg-emerald-400 text-slate-950" : "bg-rose-500 text-white"
+          }">
+          ${p.text}
+        </div>
+      `).join("");
+
+      const runnerBlink = runner.invulnTicks > 0 && runner.invulnTicks % 4 < 2 ? "opacity-35" : "opacity-100";
+      const runnerTilt = runner.y > 0 ? "-rotate-12 scale-110" : "";
+
+      const bannerHTML = runner.statusBanner
+        ? `<div class="mt-2.5 px-3 py-2 rounded-xl text-center font-extrabold text-xs md:text-sm ${runner.statusBanner.ok ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/60"}">${runner.statusBanner.text}</div>`
+        : `<div class="mt-2.5 px-3 py-2 rounded-xl text-center font-bold text-xs text-slate-400">👆 Tap anywhere on the stage to JUMP (tap twice in midair to Double-Jump)!</div>`;
+
+      app.innerHTML = `
+        ${renderTopBar(true)}
+
+        <div class="bg-white rounded-2xl p-3.5 mb-3 shadow-sm border-2 border-emerald-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h1 class="text-lg md:text-xl font-extrabold text-emerald-800">${lvl.title}</h1>
+              <p class="text-xs md:text-sm text-slate-600 font-medium">${lvl.hint}</p>
+            </div>
+            <span class="bg-amber-100 text-amber-900 font-black px-3 py-1 rounded-xl text-xs md:text-sm">
+              ✉️ Packets: ${runner.orbsCollected} / ${lvl.targetOrbs}
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-400 transition-all duration-200" style="width: ${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 p-3.5 md:p-5 rounded-3xl shadow-xl border-4 border-emerald-500 text-white ${runner.shakeArena ? "animate-shake border-rose-500" : ""}">
+          <div onpointerdown="triggerJump(event)"
+            class="relative h-[300px] md:h-[340px] bg-gradient-to-b from-slate-900 via-slate-900 to-emerald-950/60 rounded-2xl border-2 border-slate-700 overflow-hidden cursor-pointer">
+
+            <div class="absolute inset-0 opacity-15 pointer-events-none"
+              style="background-image: linear-gradient(to right, #34d399 1px, transparent 1px), linear-gradient(to bottom, #34d399 1px, transparent 1px); background-size: 36px 36px; background-position: -${runner.groundOffset}px 0;">
+            </div>
+
+            <div class="absolute top-3 right-3 bg-slate-800/90 border border-slate-600 px-2.5 py-1 rounded-full text-[11px] font-black text-emerald-300 pointer-events-none">
+              Jumps Ready: ${2 - runner.jumpsUsed}/2 ⚡
+            </div>
+
+            <div style="left: 16%; bottom: ${groundBottomPx + runner.y}px; transform: translateX(-50%);"
+              class="absolute w-12 h-12 rounded-2xl bg-amber-400 border-2 border-white flex items-center justify-center text-3xl shadow-lg shadow-amber-400/50 transition-transform ${runnerBlink} ${runnerTilt}">
+              🤖
+            </div>
+
+            ${entitiesHTML}
+            ${popupsHTML}
+
+            <div class="absolute bottom-0 inset-x-0 h-[56px] bg-slate-950 border-t-4 border-emerald-400 overflow-hidden pointer-events-none">
+              <div class="h-3 w-[200%] opacity-60"
+                style="background-image: repeating-linear-gradient(90deg, #10b981 0px, #10b981 24px, transparent 24px, transparent 48px); transform: translateX(-${runner.groundOffset}px);">
+              </div>
+              <div class="text-center text-[11px] font-mono font-black tracking-widest text-emerald-400/80 mt-2">
+                ⚡ PROFESSIONAL INBOX HIGHWAY ⚡
+              </div>
+            </div>
+          </div>
+
+          ${bannerHTML}
+
+          <button type="button" tabindex="-1" onpointerdown="triggerJump(event)"
+            class="w-full mt-3 bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600 transition">
+            ⬆️ JUMP! (Tap Twice = Double Jump ⚡)
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== KEYBOARD SUPPORT FOR LAPTOPS & IPAD KEYBOARDS ====================
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+      if (runner.showingGuide && session && !runner.gameOver && !runner.done) {
+        if (e.code === "Space" || e.key === "Enter") {
+          e.preventDefault();
+          beginFromGuide();
+        }
+        return;
+      }
+
+      if (!session || runner.gameOver || runner.done) return;
+
+      if (runner.decoding) {
+        const numIdx = ["1", "2", "3", "4"].indexOf(e.key);
+        if (numIdx !== -1) {
+          e.preventDefault();
+          pickEmailOption(numIdx);
+        } else if (e.key === "Backspace" || e.key === "Delete") {
+          e.preventDefault();
+          undoEmailChoice();
+        }
+        return;
+      }
+
+      if (e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        triggerJump();
+      }
+    });
+
+    function renderApp() {
+      if (!session) {
+        renderLoginScreen();
+      } else if (runner.gameOver || runner.done) {
+        renderRunnerStage();
+      } else if (runner.showingGuide) {
+        renderVisualGuide();
+      } else {
+        startRunnerLevel(runner.levelIdx);
+      }
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
